@@ -1,0 +1,48 @@
+name: "Humanish™ UX & CRO PR Gate"
+description: "Run 6 AI buyer personas across Desktop & Mobile on every Pull Request preview URL, post a Heatmap + Replay + FixPacket summary comment, and fail merges on P0 blockers or low UX scores."
+branding:
+  icon: "eye"
+  color: "red"
+
+inputs:
+  url:
+    description: "Preview or staging URL to audit (e.g. Vercel/Netlify/Cloudflare preview URL)"
+    required: true
+  api-key:
+    description: "Humanish workspace API key (hm_live_...)"
+    required: true
+  api-url:
+    description: "Humanish API base URL"
+    required: false
+    default: "https://humanishapp.com"
+  min-score:
+    description: "Minimum composite score (0-100) required to pass PR gate"
+    required: false
+    default: "85"
+  ad-hook:
+    description: "Optional ad headline or primary user goal to verify congruence"
+    required: false
+    default: ""
+  auth-profile-id:
+    description: "Optional saved workspace encrypted auth profile ID for protected SaaS apps"
+    required: false
+    default: ""
+  github-token:
+    description: "GitHub token for posting/updating the PR summary comment"
+    required: false
+    default: "${{ github.token }}"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Humanish™ Audit & Post PR Comment
+      shell: bash
+      env:
+        HUMANISH_TARGET_URL: ${{ inputs.url }}
+        HUMANISH_API_KEY: ${{ inputs.api-key }}
+        HUMANISH_API_URL: ${{ inputs.api-url }}
+        HUMANISH_MIN_SCORE: ${{ inputs.min-score }}
+        HUMANISH_AD_HOOK: ${{ inputs.ad-hook }}
+        HUMANISH_AUTH_PROFILE_ID: ${{ inputs.auth-profile-id }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: node "${{ github.action_path }}/run.mjs"
