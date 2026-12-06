@@ -42,7 +42,7 @@ function buildCommentMarkdown(report, reportUrl, passed) {
     "",
     "| Functional | Human Feel | Dwell Gravity | CRO Flow |",
     "| :---: | :---: | :---: | :---: |",
-    `| **${(sc.axes?.functional ?? 0).toFixed(1)}/25** | **${(sc.axes?.human_feel ?? 0).toFixed(1)}/25** | **${(sc.axes?.dwell_gravity ?? 0).toFixed(1)}/25** | **${(sc.axes?.cro_flow ?? 0).toFixed(1)}/25** |",
+    `| **${(sc.axes?.functional ?? 0).toFixed(1)}/25** | **${(sc.axes?.human_feel ?? 0).toFixed(1)}/25** | **${(sc.axes?.dwell_gravity ?? 0).toFixed(1)}/25** | **${(sc.axes?.cro_flow ?? 0).toFixed(1)}/25** |`,
     "",
   ];
 
@@ -56,7 +56,10 @@ function buildCommentMarkdown(report, reportUrl, passed) {
         lines.push(`  - *Fix:* ${fp.surgical_prescription}`);
       }
       if (fp.code_patch) {
-        lines.push(`  <details><summary>Drop-In Fix (${(fp.code_language || "code").toUpperCase()})</summary>\n\n\`\`\`${fp.code_language || ""}\n${fp.code_patch}\n\`\`\`\n</details>`);
+        const fence = "```";
+        lines.push(
+          `  <details><summary>Drop-In Fix (${(fp.code_language || "code").toUpperCase()})</summary>\n\n${fence}${fp.code_language || ""}\n${fp.code_patch}\n${fence}\n</details>`
+        );
       }
     }
     lines.push("");
