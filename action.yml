@@ -20,7 +20,15 @@ inputs:
     required: false
     default: "85"
   ad-hook:
-    description: "Optional ad headline or primary user goal to verify congruence"
+    description: "Optional ad headline or search hook to verify congruence"
+    required: false
+    default: ""
+  user-goal:
+    description: "Optional buyer conversion goal (e.g. 'Complete signup & checkout')"
+    required: false
+    default: ""
+  custom-persona:
+    description: "Optional custom buyer persona description (e.g. 'Skeptical CFO on iPhone')"
     required: false
     default: ""
   auth-profile-id:
@@ -43,6 +51,8 @@ runs:
         HUMANISH_API_URL: ${{ inputs.api-url }}
         HUMANISH_MIN_SCORE: ${{ inputs.min-score }}
         HUMANISH_AD_HOOK: ${{ inputs.ad-hook }}
+        HUMANISH_USER_GOAL: ${{ inputs.user-goal }}
+        HUMANISH_CUSTOM_PERSONA: ${{ inputs.custom-persona }}
         HUMANISH_AUTH_PROFILE_ID: ${{ inputs.auth-profile-id }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
       run: node "${{ github.action_path }}/run.mjs"

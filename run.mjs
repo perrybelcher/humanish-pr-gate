@@ -12,6 +12,8 @@ const API_KEY = (process.env.HUMANISH_API_KEY || "").trim();
 const TARGET_URL = (process.env.HUMANISH_TARGET_URL || "").trim();
 const MIN_SCORE = Number(process.env.HUMANISH_MIN_SCORE || 85);
 const AD_HOOK = (process.env.HUMANISH_AD_HOOK || "").trim();
+const USER_GOAL = (process.env.HUMANISH_USER_GOAL || "").trim();
+const CUSTOM_PERSONA = (process.env.HUMANISH_CUSTOM_PERSONA || "").trim();
 const AUTH_PROFILE_ID = (process.env.HUMANISH_AUTH_PROFILE_ID || "").trim();
 const GH_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
 const COMMENT_MARKER = "<!-- humanish-pr-gate-comment -->";
@@ -46,14 +48,21 @@ function buildCommentMarkdown(report, reportUrl, passed) {
 
   const fps = report.fix_packets || [];
   if (fps.length > 0) {
-    lines.push("### Top Prioritized FixPackets");
-    for (const fp of fps.slice(0, 6)) {
-      lines.push(`- **[${fp.severity}]** (${fp.viewport}) ${fp.title}`);
+    lines.push("### Top Prioritized FixPackets (Drop-In Solutions)");
+    for (const fp of fps.slice(0, 5)) {
+      const mins = fp.effort_minutes ?? 5;
+      lines.push(`- **[${fp.severity}]** (${fp.viewport} · ~${mins}m fix) **${fp.title}**`);
+      if (fp.surgical_prescription) {
+        lines.push(`  - *Fix:* ${fp.surgical_prescription}`);
+      }
+      if (fp.code_patch) {
+        lines.push(`  <details><summary>Drop-In Fix (${(fp.code_language || "code").toUpperCase()})</summary>\n\n\`\`\`${fp.code_language || ""}\n${fp.code_patch}\n\`\`\`\n</details>`);
+      }
     }
     lines.push("");
   }
 
-  lines.push(`[Open Full Thermal Heatmaps, Session Replay Videos & Builder Prompts →](${reportUrl})`);
+  lines.push(`[Open Full Thermal Heatmaps, 6 Video Replays, Before/After Diff & Cursor Prompts →](${reportUrl})`);
   return lines.join("\n");
 }
 
@@ -100,6 +109,8 @@ async function main() {
       target_url: TARGET_URL,
       mode: "report_only",
       ad_hook: AD_HOOK,
+      user_goal: USER_GOAL,
+      custom_persona: CUSTOM_PERSONA,
       auth_profile_id: AUTH_PROFILE_ID || null,
       include_benchmark: false,
       include_icp: true,
@@ -125,7 +136,9 @@ async function main() {
   const report = await apiJson(`/api/runs/${encodeURIComponent(runId)}`);
   const sc = report.scorecard || {};
   const passed = (sc.p0_count || 0) === 0 && Number(sc.composite_score || 0) >= MIN_SCORE;
-  const reportUrl = `${API_URL}/runs/${runId}`;
+  const reportUrl = report.share_token
+    ? `${API_URL}/runs/${runId}?share=${encodeURIComponent(report.share_token)}`
+    : `${API_URL}/runs/${runId}`;
 
   await postOrUpdatePrComment(buildCommentMarkdown(report, reportUrl, passed));
   console.log(`Humanish Score: ${sc.composite_score}/100 | P0=${sc.p0_count} | Report: ${reportUrl}`);
